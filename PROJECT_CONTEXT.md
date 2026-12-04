@@ -6,11 +6,12 @@
 
 # PROJECT_CONTEXT.md: IRB System - Project Context & Handover Document
 
-> Last Updated: 2026-12-04
-> Current Phase: Phase 2B COMPLETE - Next: Phase 2B.1 (Upload Path + English Name Fields) then Phase 2C Reviewer Dashboard
-> Branch: feature/part6-B-meeting-frontend
-> Latest Commit: feat/phase2b-complete (merged with --no-ff)
-> Migration Version: dd1789521dba (change document_type to varchar)
+> Last Updated: 2026-12-04 (23:45 ICT)
+> Current Phase: Phase 1 COMPLETE → Phase 2A IN PROGRESS (Secretary Screening API - created, not yet tested)
+> Branch: master
+> Latest Commit: 5cdb81b feat: replace FastAPI branding with IRB System (logo, titles, footer)
+> Migration Version: be6981d9ae3b (init irb models all-fk)
+> Base Template: https://github.com/fastapi/full-stack-fastapi-template
 
 > GitHub: https://github.com/urcclaw/irb-system
 
@@ -23,7 +24,7 @@
 | # | Purpose | Command | Notes |
 |---|---------|---------|-------|
 | 1 | DB | docker compose up -d db | Run once at startup |
-| 2 | Backend | cd backend && uv run fastapi dev app/main.py | Keep running (auto-reload) |
+| 2 | Backend | docker compose up -d backend | Auto-reload enabled |
 | 3 | Frontend | cd frontend && bun run dev | Keep running (auto-reload) |
 | 4 | Scripts | cd backend && python -m app.seed_users | For migrations, seeds, tests |
 | 5 | Git | cd /home/dev/irb-system && git ... | For commits and pushes |
@@ -66,7 +67,7 @@
     alembic upgrade head
     alembic downgrade -1
 
-    # Seed data
+    # Seed data (idempotent - รันซ้ำไม่ error)
     python -m app.seed_users
     python -m app.seed_demo_data
 
@@ -173,9 +174,9 @@
     git push origin feat/description
 
     # Merge with --no-ff (creates Y shape)
-    git checkout feature/part6-B-meeting-frontend
+    git checkout master
     git merge feat/description --no-ff -m "Merge feat: description"
-    git push origin feature/part6-B-meeting-frontend
+    git push origin master
 
     # Delete feat branch
     git branch -d feat/description
@@ -264,7 +265,7 @@ All passwords: password123
 | Researchers | researcher1@example.com through researcher6@example.com |
 | Reviewers | reviewer1@example.com through reviewer5@example.com |
 
-Researchers (พร้อม last_name_en ที่ต้องเพิ่มใน seed_users.py - PLANNED):
+Researchers (first_name_en / last_name_en seeded แล้วใน seed_users.py):
 
 | # | ชื่อ | แผนก | first_name_en | last_name_en |
 |---|------|------|---------------|--------------|
@@ -275,14 +276,12 @@ Researchers (พร้อม last_name_en ที่ต้องเพิ่ม�
 | 5 | นพ.ทยา รักวิจัย | ภาควิชาเวชศาสตร์ชุมชน | Thaya | Rakwijai |
 | 6 | ดร.มานี มีสุข | ภาควิชาเภสัชวิทยา | Manee | Meesuk |
 
-(ค่า EN เป็นข้อมูลทดสอบสมมติ)
-
 Reviewers:
-1. ศ.ดร.ประเสริฐ เจริญธรรม (ภาควิชาอายุรศาสตร์)
-2. รศ.ดร.วิภา ดีพร้อม (ภาควิชาศัลยศาสตร์)
-3. ผศ.ดร.สมศักดิ์ มั่นคง (ภาควิชาพยาธิวิทยา)
-4. ดร.อรุณ สว่างจิต (ภาควิชาเวชศาสตร์ชุมชน)
-5. นพ.ชัยวัฒน์ ปลอดภัย (ภาควิชาเภสัชวิทยา)
+1. ศ.ดร.ประเสริฐ เจริญธรรม (ภาควิชาอายุรศาสตร์) - Prasert Charoentham
+2. รศ.ดร.วิภา ดีพร้อม (ภาควิชาศัลยศาสตร์) - Wipa Deeprom
+3. ผศ.ดร.สมศักดิ์ มั่นคง (ภาควิชาพยาธิวิทยา) - Somsak Mankong
+4. ดร.อรุณ สว่างจิต (ภาควิชาเวชศาสตร์ชุมชน) - Arun Sawangjit
+5. นพ.ชัยวัฒน์ ปลอดภัย (ภาควิชาเภสัชวิทยา) - Chaiwat Plodpai
 
 ---
 
@@ -290,172 +289,91 @@ Reviewers:
 
 ## COMPLETED
 
-### Phase 1: Foundation
-- FastAPI + SQLModel + PostgreSQL backend
-- JWT auth with roles: ADMIN, SECRETARY, RESEARCHER, REVIEWER
-- Protocol CRUD with status workflow
-- Document upload system
-- Review assignment system
-- Frontend: Dashboard, Protocols list/detail, Login
+### Phase 1: Foundation (COMPLETE 2026-12-04)
+- ลบ Item model + routes (items.py, private.py, utils.py) จาก template
+- IRB Domain Models ครบ 16 tables ใน backend/app/models.py:
+    user, protocol, protocolsubmission, document,
+    reviewassignment, reviewcomment,
+    meeting, meetingroom, meetingprotocol, meetingattendance,
+    evaluation, secretarysummary, meetingagenda,
+    correspondence, irbnumbersequence, auditlog
+- Enums เป็น Python StrEnum + sa.String() ใน DB (ไม่ใช้ PostgreSQL enum)
+- FK relationships ครบทุกจุด (ReviewAssignment, MeetingProtocol, MeetingAttendance, etc.)
+- Alembic migration: be6981d9ae3b_init_irb_models_all_fk
+- seed_users.py idempotent (รันซ้ำไม่ error)
+- 13 users seeded (1 admin + 1 secretary + 6 researchers + 5 reviewers)
+- 5 meeting rooms seeded
+- Login API ทำงานครบทุก role (admin, secretary, researcher, reviewer)
+- Branding: โลโก้ IRB System (teal shield) + titles + footer
+- Git commit สะอาด (master branch)
 
-### Phase 2: Meeting System Backend
-- Meeting model + 13 API endpoints
-- MeetingProtocol junction table
-- MeetingAttendance model
-- Migration + seed data
-
-### Phase 3: Meeting System Frontend
-- Meeting dashboard with calendar picker
-- MeetingCreateDialog with room dropdown
-- Meeting detail page + review assignment dialog
-- Attendance check-in
-- Meeting Rooms Admin Page (/admin/meeting-rooms) - Full CRUD
-- TanStack Router split: admin.tsx to route.tsx + index.tsx
-- Meetings table: added time+room, removed quorum, added edit/delete
-- Edit/Delete dialogs + room dropdown in Edit Meeting Dialog
-
-### Phase 2A: Backend Models (COMPLETED 2026-12-02)
-- Added 5 new models: Evaluation, SecretarySummary, MeetingAgenda, Correspondence, IrbNumberSequence
-- Added 8 new enums (as StrEnum in models.py, stored as String in DB)
-- Added follow-up tracking fields to Protocol
-- Migration c46d9e1ced2e successful (using String columns for enum fields)
-- Database reset + seeded 13 users + 5 meeting rooms
-
-### Phase 2A: API Endpoints (COMPLETED 2026-12-02)
-- Added 3 evaluation endpoints (POST create, GET read, POST upload PDF)
-- Added 5 secretary endpoints (summary CRUD, dashboard, pre-meeting, follow-up)
-- Fixed deps.py Python 3 syntax and double prefix issue
-- All endpoints tested and working
-
-### Phase 2A: Frontend Secretary Dashboard & Protocols (COMPLETED 2026-12-02)
-- Created secretary/route.tsx, secretary/index.tsx
-- Created PreMeetingTasks.tsx, FollowUpTasks.tsx, DashboardStatistics.tsx
-- Created secretary/protocols.tsx and secretary/protocols.$id.tsx
-- Created EvaluationStatus.tsx and SummaryEditor.tsx
-- Implemented Role-Based Sidebar
-- Seeded demo data
-
-### Phase 2B: Researcher Dashboard (COMPLETED 2026-12-02)
-- Updated ProtocolPublic to include expiry_date and next_follow_up_date
-- Created researcher/route.tsx (Layout + Auth Guard)
-- Created researcher/index.tsx (Dashboard with Statistics, Upcoming Meetings, Expiring Protocols)
-- Created ResearcherStatistics.tsx, UpcomingMeetings.tsx, ExpiringProtocols.tsx
-- Updated Sidebar to point "My Protocols" to /researcher
-- Seeded demo data with meeting and expiring protocol
-
-### User Profile Settings (COMPLETED 2026-12-03)
-- Created /settings page for researchers
-- Added Dropdowns with "Other" logic for: Degree, Major Field, Institution, Department, Organization
-- Grouped education fields in dedicated Card with GraduationCap icon
-- State management for _other fields when "Other" is selected
-- Auto-save to User profile via updateUserProfile hook in useAuth.tsx
-- Added fields to User model: degree, major_field, institution, organization, phone
-- Migration 800e443d8029 created and applied successfully
-
-### Dark Mode Support (COMPLETED 2026-12-03)
-- Created useTheme.tsx hook with ThemeProvider (light/dark/system)
-- Added ThemeProvider to main.tsx wrapping the entire app
-- Updated index.css with CSS variables for both :root and .dark themes
-- Updated tailwind.config.js with darkMode: ["class"]
-- Updated dropdown-menu.tsx to use CSS variables (bg-popover, text-popover-foreground)
-- Updated AppSidebar.tsx with Appearance menu (Light/Dark/System)
-- Updated all Layout routes (researcher/route.tsx, secretary/route.tsx) to use bg-background instead of bg-gray-50
-- Updated researcher/index.tsx to use useSuspenseQuery pattern and theme-aware classes
-- Updated ResearcherStatistics.tsx, UpcomingMeetings.tsx, ExpiringProtocols.tsx for dark mode
-- Updated submit.tsx with theme-aware classes
-
-### useAuth Hook Enhancement (COMPLETED 2026-12-03)
-- Added updateUserMutation using UsersService.updateUserMe
-- Added updateUserProfile helper function
-- Auto-invalidates currentUser query after update
-- Integrated showSuccessToast from useCustomToast
-
-### Researcher Multi-step Form UI (COMPLETED 2026-12-03)
-- Created submit.tsx with 6-step form (Protocol, Investigator, Methods, Subjects, DSMB, Documents)
-- Added auto-fill from user profile (degree, major_field, institution, department, email, phone)
-- Added Dropdown + "Other" input for Degree, Major Field, Institution in Step 2
-- Grouped education fields in Card component
-- Added Date Picker for start/end dates using shadcn Calendar
-- Added file upload with preview for Step 6
-- Progress bar with step indicators
-
-### Researcher Submission API Integration (COMPLETED 2026-12-03)
-- Added POST /api/v1/protocols/submit endpoint (multipart/form-data + file upload)
-- Handles 6-step form data + 4 required files + optional other_files
-- Stores extra form fields in submission.cover_letter as JSON (not in Protocol model)
-- Creates Protocol → Submission → Documents in correct FK order
-- Auto-generates IRB number on submission (status: DRAFT → SUBMITTED)
-- Added GET /api/v1/protocols/{id}/detail endpoint (returns protocol + submission + documents + form_data JSON)
-- Created protocols.$protocolId.tsx (detail page with useSuspenseQuery)
-- Added Vite proxy /api → localhost:8000 (fixes CORS + 404 on frontend fetch)
-- Added form validation per step (manual, not Zod)
-- Added orphan protocol cleanup on error (try/except + rollback)
-- Migration dd1789521dba: changed document.document_type from enum to VARCHAR (fixes InvalidTextRepresentation)
-
-Git Status:
-- Branch feature/part6-B-meeting-frontend pushed to remote
-- Y-shaped workflow maintained
-- Latest merge: feat/phase2b-complete (Phase 2B full workflow)
-- Migrations applied: c46d9e1ced2e → 800e443d8029 → dd1789521dba
+### Phase 2A: Secretary API (CREATED - ยังไม่ได้ทดสอบ)
+- deps.py: เพิ่ม get_current_user_with_role() factory + SecretaryUser/ReviewerUser/ResearcherUser
+- secretary.py: สร้างแล้ว (screening-queue, screen, assign, dashboard)
+- main.py: register secretary router
+- **ยังไม่ได้ build/test endpoints** (จะทำพรุ่งนี้)
 
 ## IN PROGRESS
-
-(ไม่มี - Phase 2B เสร็จสมบูรณ์แล้ว)
+- Phase 2A Secretary Screening API (ต้อง build + ทดสอบ)
 
 ## NEXT STEPS
 
-### Phase 2B.1: Upload Path Refactor + English Name Fields (PLANNED - ทำก่อน Phase 2C, ~0.5-1 day)
+### Phase 2A: Secretary Screening API (ทำพรุ่งนี้)
+- Build + ทดสอบ 4 endpoints:
+    GET /api/v1/secretary/screening-queue
+    POST /api/v1/protocols/{id}/screen
+    POST /api/v1/protocols/{id}/assign
+    GET /api/v1/secretary/dashboard
+- เพิ่ม endpoints ที่ยังขาด:
+    POST /api/v1/secretary/summary (สรุปผลประชุม)
+    GET/POST /api/v1/secretary/correspondence (หนังสือราชการ running number)
 
-เหตุผล: โครงสร้างโฟลเดอร์เดิม (REC_007_69_นางสาวศรีรัตน์_แก้วกัลยา/01-protocol/) มีภาษาไทยและชื่อบุคคลใน path (ปัญหา encoding + PDPA) และ path ถูกเก็บถาวร จึงควรแก้ก่อนมีข้อมูลจริง
+### Phase 2B: Researcher Frontend (1-2 days)
+- หน้า "โครงการของฉัน" + สถานะ
+- ฟอร์มยื่นโครงการ 6 ขั้นตอน (ตาม 03แบบยื่น.docx)
+- อัปโหลดเอกสาร + ดูหมายเหตุจากเลขา
+- Vite proxy /api → localhost:8000
 
+### Phase 2B.1: Upload Path Refactor + English Name Fields (0.5-1 day)
+เหตุผล: path เดิมมีภาษาไทย+ชื่อบุคคล → encoding + PDPA
 Checklist:
-1. backend/app/core/storage.py - NEW (path helpers, ดูหัวข้อ Document Upload Structure)
-2. models.py - เพิ่ม first_name_en, last_name_en ใน User, UserUpdateMe, UserPublic (nullable, max_length=60) + field_validator (Latin only)
-3. models.py - เพิ่ม Document.stored_path (relative จาก uploads/) และ Document.original_filename
-4. Migration ใหม่ - ใช้ sa.String(), nullable=True, ตรวจ autogenerate ตาม Note #26 ก่อน apply
-5. seed_users.py - ใส่ first_name_en/last_name_en ให้ researcher 6 คน (ตารางใน CREDENTIALS)
-6. settings.tsx - เพิ่มช่อง "ชื่อ (อังกฤษ)" และ "นามสกุล (อังกฤษ)" ในการ์ดข้อมูลส่วนตัว + validate A-Z, เว้นวรรค, -, '
-7. submit.tsx Step 2 - เพิ่ม pi_last_name_en (auto-fill จากโปรไฟล์ แก้ได้) + บังคับกรอก
-8. submit.tsx - ถ้าโปรไฟล์ยังไม่มี last_name_en ให้แสดงข้อความพร้อมลิงก์ไป /settings
-9. POST /protocols/submit - รับ pi_last_name_en ส่งเข้า build_submission_dir(), เก็บ stored_path + original_filename, เก็บ pi_last_name_en ใน cover_letter JSON
-10. Rollback ใน /submit - ถ้า error ให้ลบโฟลเดอร์บนดิสก์ที่เพิ่งสร้างด้วย (shutil.rmtree)
-11. อัปเดต cleanup script (ใช้เวอร์ชันใหม่ใน Backend Commands)
-12. Download endpoint - GET /api/v1/documents/{id}/download ตรวจสิทธิ์ + resolve_safe()
-13. ลบโฟลเดอร์ทดสอบเดิม uploads/2569/REC_001-007 แล้ว seed ใหม่ (ไม่ต้อง migrate)
-14. bun run generate-client
-15. อัปเดต PROJECT_CONTEXT.md
+1. backend/app/core/storage.py - NEW (path helpers)
+2. models.py - เพิ่ม first_name_en, last_name_en + field_validator (Latin only)
+3. models.py - เพิ่ม Document.stored_path + original_filename
+4. Migration ใหม่ (sa.String, nullable)
+5. seed_users.py - ใส่ EN names
+6. settings.tsx - เพิ่มช่อง EN names
+7. submit.tsx Step 2 - pi_last_name_en (บังคับกรอก)
+8. POST /protocols/submit - ใช้ storage.py + rollback ลบโฟลเดอร์
+9. Download endpoint - GET /api/v1/documents/{id}/download
+10. bun run generate-client
 
-Decisions ที่ตกลงแล้ว:
-- ใช้ทางเลือก B: ให้ผู้ใช้กรอก last_name_en เอง (ไม่ใช้ transliteration อัตโนมัติ)
-- บังคับกรอกก่อนยื่นโครงการ (ไม่ใช้ fallback xxx ในการใช้งานจริง; xxx ใช้เป็นด่านสุดท้ายใน storage.py เท่านั้น)
-- ใช้นามสกุลของ PI ในฟอร์ม Step 2 (ไม่ใช่ current user) เพราะโฟลเดอร์สื่อถึงเจ้าของโครงการ
-- ยังไม่แยก title_prefix / first_name_th / last_name_th (เลื่อนไปทำตอน Certificate/Correspondence Phase 3-4)
+Decisions:
+- ทางเลือก B: ให้ผู้ใช้กรอก last_name_en เอง (ไม่ transliterate)
+- บังคับกรอกก่อนยื่น (xxx = fallback สุดท้ายเท่านั้น)
+- ใช้นามสกุล PI ใน Step 2 (ไม่ใช่ current user)
 
 ### Phase 2C: Reviewer Dashboard (1-2 days)
 - My Assignments list (filter by reviewer_id)
-- Evaluation form (A/B/C/D - 44 items, JSON storage)
-- Public evaluation page (via token link, no login required)
-- Token-based access (30-day expiry, draft auto-save)
-- File: frontend/src/routes/_layout/reviewer/route.tsx + index.tsx
-- File: frontend/src/routes/reviewer/evaluations.$evalToken.tsx (public, no auth)
-- Backend: extend evaluations.py with token-based GET/POST
-- Note: Reviewer จะเห็นโครงการเฉพาะเมื่อ status = UNDER_REVIEW (หลังเลขาผ่านระยะที่ 1: Secretary Screening)
+- Evaluation form 44 items (A/B/C/D, JSON storage)
+- Public evaluation page (token link, no login)
+- Token expiry 30 days + draft auto-save
+- Reviewer เห็นเฉพาะโครงการ UNDER_REVIEW
 
 ### Phase 2D: Admin Dashboard (1 day)
 - User management
-- System settings (IRB number format, email SMTP)
+- System settings (IRB number format, SMTP)
 - Audit logs
 
 ### Phase 3: Email + Certificate (1-2 days)
-- Gmail SMTP integration (free, 500 emails/day)
-- Certificate PDF generation (dynamic template, QR code)
+- Gmail SMTP (500 emails/day free)
+- Certificate PDF (dynamic template + QR code)
 - Email notifications (submit, assign, decision)
-- เพิ่ม title_prefix, first_name_th, last_name_th ใน User (ถ้าจำเป็นต่อรูปแบบใบรับรอง)
 
 ### Phase 4: PDF Generation (1-2 days)
 - Meeting minutes PDF
 - Approval certificate PDF
-- Correspondence letters (with running number สธ. 0315.2 (40.1)/...)
+- Correspondence letters (running number สธ. 0315.2 (40.1)/...)
 
 ### Phase 5: Testing + Deploy (2-3 days)
 - Unit tests + E2E tests
@@ -466,37 +384,23 @@ Decisions ที่ตกลงแล้ว:
 
 # DATABASE SCHEMA
 
-## Existing Tables (12 tables)
-- user - Users with roles (UPDATED: added degree, major_field, institution, organization, phone; PLANNED: first_name_en, last_name_en)
-- protocol - Research protocols with status workflow + follow-up tracking fields
-- protocolsubmission - Submission versions (cover_letter stores form JSON)
-- document - Uploaded documents (PDF) [document_type is VARCHAR, not enum; PLANNED: stored_path, original_filename]
-- reviewassignment - Reviewer assignments
-- reviewcomment - Reviewer comments
-- meeting - Meetings
-- meetingprotocol - Meeting-Protocol junction
-- meetingattendance - Attendance records
-- meetingroom - Meeting rooms (5 seeded)
-- item - Todo items
-- auditlog - Audit trail
-
-## New Tables Added (Phase 2A - 5 tables)
-- evaluation - Reviewer evaluations (A/B/C/D sections as JSON, token-based access)
-- secretarysummary - Secretary consolidated letter to researcher
-- meetingagenda - Meeting agenda items (supports non-protocol agenda items)
-- correspondence - Official correspondence letters (with running number)
-- irbnumbersequence - IRB number running number tracker (resets yearly)
-
-## Planned Column Changes (Phase 2B.1)
-
-| Table | Column | Type | Notes |
-|-------|--------|------|-------|
-| user | first_name_en | VARCHAR(60) NULL | Latin only |
-| user | last_name_en | VARCHAR(60) NULL | Latin only, ใช้สร้าง surname3 |
-| document | stored_path | VARCHAR NULL | relative จาก uploads/ เช่น 2569/REC_007_69_kae/S01_submit/FULL_PROTOCOL_v1_a1b2c3d4.pdf |
-| document | original_filename | VARCHAR NULL | ชื่อไฟล์ต้นฉบับที่ผู้ใช้อัปโหลด (แสดงใน UI) |
-| protocolsubmission | revision_source | VARCHAR NULL | SCREENING / MEETING (ดู Open Items) |
-| protocolsubmission | revision_note | TEXT NULL | หมายเหตุจากเลขา |
+## Existing Tables (16 tables)
+- user - id, email, hashed_password, role (ADMIN/SECRETARY/RESEARCHER/REVIEWER), full_name, degree, major_field, institution, organization, phone, first_name_en, last_name_en, is_active, is_superuser, created_at
+- protocol - id, title_th, title_en, status, irb_number, sponsor, is_thesis, start_date, end_date, expiry_date, next_follow_up_date, follow_up_status, owner_id (FK→user), created_at, updated_at
+- protocolsubmission - id, protocol_id (FK), submission_no, cover_letter (JSON), revision_source, revision_note, submitted_at
+- document - id, submission_id (FK), document_type (VARCHAR), stored_path, original_filename, version, uploaded_at
+- reviewassignment - id, reviewer_id (FK→user), protocol_id (FK→protocol), review_type, status, assigned_at
+- reviewcomment - id, assignment_id (FK→reviewassignment), section, comment_text, is_confidential, created_at
+- meeting - id, title, scheduled_at, ended_at, room_id (FK→meetingroom), quorum_met, status, created_at
+- meetingroom - id, name, capacity, location, is_active, created_at
+- meetingprotocol - id, meeting_id (FK), protocol_id (FK), agenda_order, decision
+- meetingattendance - id, meeting_id (FK), user_id (FK→user), present, role_in_meeting, checked_in_at
+- evaluation - id, protocol_id (FK), reviewer_id (FK), eval_token, token_expires_at, decision, scores_json, comments_json, status, created_at, updated_at
+- secretarysummary - id, protocol_id (FK), meeting_id (FK), summary_text, decision, conditions, created_at
+- meetingagenda - id, meeting_id (FK), protocol_id (FK, nullable), agenda_order, title, notes
+- correspondence - id, protocol_id (FK, nullable), letter_type, running_number, subject, body, issued_at
+- irbnumbersequence - id, year_be, prefix, sequence_counter
+- auditlog - id, user_id (FK, nullable), action, entity_type, entity_id, details, created_at
 
 ## Key Design Decisions
 - Enum fields stored as String (not PostgreSQL ENUM type) to avoid migration conflicts
@@ -1021,11 +925,11 @@ DRAFT to SUBMITTED to SCREENING to PENDING_ASSIGNMENT to UNDER_REVIEW to AWAITIN
 
 When starting a new chat, read this file and:
 
-1. Check current status: Phase 2B COMPLETE (Researcher submission workflow fully functional)
+1. Check current status: Phase 1 COMPLETE, Phase 2A IN PROGRESS (secretary.py created, not yet tested)
 2. Read "Two-Phase Workflow Overview" (Phase 1 Secretary Screening, Phase 2 Review → Meeting → Decision) before touching status logic
 3. Read "Document Upload Structure" and Notes #31-#32 before touching file upload code
-4. Next immediate task: Phase 2B.1 (Upload Path Refactor + English Name Fields) - ดู checklist ใน NEXT STEPS
-5. After Phase 2B.1: Start Phase 2C Reviewer Dashboard
+4. Next immediate task: ทดสอบ Phase 2A endpoints (build + curl test)
+5. After Phase 2A: Start Phase 2B Researcher Frontend
 6. Create frontend/src/routes/_layout/reviewer/route.tsx (Layout + Auth Guard for REVIEWER role)
 7. Create frontend/src/routes/_layout/reviewer/index.tsx (My Assignments list - แสดงเฉพาะโครงการ UNDER_REVIEW ที่ assign ให้ reviewer คนนั้น)
 8. Create frontend/src/routes/reviewer/evaluations.$evalToken.tsx (Public evaluation form, NO auth guard)
@@ -1033,6 +937,19 @@ When starting a new chat, read this file and:
 10. Extend backend/app/api/routes/evaluations.py with token-based GET/POST endpoints
 11. Implement draft auto-save (localStorage + periodic sync)
 12. Follow theme-aware classes (bg-background, bg-card, text-foreground)
+
+Key files to create/modify (Phase 2A - ทดสอบ):
+- backend/app/api/deps.py - DONE (role-based dependencies)
+- backend/app/api/routes/secretary.py - DONE (4 endpoints)
+- backend/app/api/main.py - DONE (register secretary router)
+- → Build + test endpoints
+
+Key files to create/modify (Phase 2B):
+- frontend/src/routes/_layout/researcher/route.tsx - NEW (layout + guard)
+- frontend/src/routes/_layout/researcher/index.tsx - NEW (dashboard)
+- frontend/src/routes/_layout/researcher/submit.tsx - NEW (6-step form)
+- frontend/src/routes/_layout/researcher/protocols.$protocolId.tsx - NEW (detail)
+- backend/app/api/routes/protocols.py - EXTEND (submit, detail endpoints)
 
 Key files to create/modify (Phase 2B.1):
 - backend/app/core/storage.py - NEW (path helpers)
@@ -1165,6 +1082,15 @@ Solution: JS Date.toISOString() ได้ format ที่บาง parser ไ�
 ## Issue: Vite proxy ไม่ทำงานหลังแก้ vite.config.ts
 Solution: ต้อง restart Vite (ไม่ auto-reload config). Run: pkill -f vite && rm -rf node_modules/.vite && bun run dev.
 
+## Issue: NoForeignKeysError ระหว่าง migration/seed
+Solution: ทุก uuid column ที่ชี้ไป table อื่นต้องมี foreign_key="..." ใน Base class (ไม่ใช่แค่ table class)
+- ReviewAssignmentBase: reviewer_id, protocol_id ต้องมี FK
+- MeetingAttendanceBase: meeting_id, user_id ต้องมี FK
+- MeetingProtocolBase: meeting_id, protocol_id ต้องมี FK
+- ReviewCommentBase: assignment_id ต้องมี FK
+- SecretarySummaryBase: protocol_id, meeting_id ต้องมี FK
+- EvaluationBase: protocol_id, reviewer_id ต้องมี FK
+
 ---
 
 # USER CONTEXT
@@ -1179,10 +1105,17 @@ Solution: ต้อง restart Vite (ไม่ auto-reload config). Run: pkill -
 
 ---
 
-# REFERENCE DOCUMENTS
-- 03แบบยื่นขอรับการพิจารณาจริยธรรมการวิจัย.docx - Submission form (6 sections)
-- 01_แบบประเมิน.pdf - Evaluation form (4 sections, 44 items)
-- หนังสือรับรอง.pdf - Certificate template (REC 001/68, 1-year validity)
+# REFERENCE DOCUMENTS (local only - gitignored)
+
+- reference/forms/03_submission_form.docx (เดิม: 03แบบยื่นขอรับการพิจารณาจริยธรรมการวิจัย.docx)
+- reference/forms/06_subject_info_form.docx (เดิม: 06เอกสารข้อมูลสำหรับผู้ป่วยผู้รับการวิจัย.docx)
+- reference/forms/10_new_project_notification.docx (เดิม: 10ขอแจ้งมีโครงการวิจัย.docx)
+- reference/forms/01_evaluation_form.pdf (เดิม: 01_แบบประเมิน.pdf)
+- reference/certificates/sample_certificate.pdf (เดิม: หนังสือรับรอง.pdf)
+
+> ไฟล์ทั้งหมดอยู่ใน .gitignore (local only)
+> ห้าม commit ขึ้น GitHub เพราะ PDPA + encoding issues
+> ถ้าต้องแชร์ให้ทีม → ใช้ Obsidian vault หรือ shared drive ของโรงพยาบาลเท่านั้น
 
 ---
 
@@ -1191,72 +1124,68 @@ Solution: ต้อง restart Vite (ไม่ auto-reload config). Run: pkill -
     irb-system/
     ├── backend/
     │   ├── app/
-    │   │   ├── api/routes/
-    │   │   │   ├── protocols.py (Phase 2B: +submit, +detail endpoints)
-    │   │   │   ├── meetings.py
-    │   │   │   ├── meeting_rooms.py
-    │   │   │   ├── users.py
-    │   │   │   ├── login.py
-    │   │   │   ├── evaluations.py (COMPLETED)
-    │   │   │   ├── secretary.py (COMPLETED)
-    │   │   │   └── documents.py (PLANNED: download endpoint + permission check)
-    │   │   ├── models.py (Phase 2A models + User profile fields)
-    │   │   ├── seed_demo_data.py
+    │   │   ├── api/
+    │   │   │   ├── routes/
+    │   │   │   │   ├── login.py
+    │   │   │   │   ├── users.py
+    │   │   │   │   └── secretary.py (Phase 2A - ยังไม่ได้ทดสอบ)
+    │   │   │   ├── deps.py (role-based dependencies)
+    │   │   │   └── main.py
     │   │   ├── core/
+    │   │   │   ├── config.py
     │   │   │   ├── db.py
     │   │   │   ├── security.py
-    │   │   │   ├── config.py
-    │   │   │   └── storage.py (PLANNED: upload path helpers)
-    │   │   ├── alembic/versions/
-    │   │   │   ├── c46d9e1ced2e_add_evaluation_secretary_summary_.py
-    │   │   │   ├── 800e443d8029_add_user_profile_fields.py
-    │   │   │   └── dd1789521dba_change_document_type_to_varchar.py
-    │   │   └── seed_users.py
+    │   │   │   └── storage.py (PLANNED: Phase 2B.1)
+    │   │   ├── alembic/
+    │   │   │   ├── env.py
+    │   │   │   └── versions/
+    │   │   │       └── be6981d9ae3b_init_irb_models_all_fk.py
+    │   │   ├── models.py (16 IRB tables)
+    │   │   ├── crud.py
+    │   │   ├── initial_data.py
+    │   │   └── seed_users.py (idempotent)
     │   ├── uploads/ (gitignored, .gitkeep tracked)
     │   │   └── {year_BE}/{REC_seq_yy}_{surname3}/S{NN}_{submit|resub}/
     │   └── .env
     ├── frontend/
+    │   ├── public/assets/images/
+    │   │   ├── fastapi-logo.svg (IRB System branding)
+    │   │   ├── fastapi-logo-light.svg
+    │   │   ├── fastapi-icon.svg
+    │   │   └── fastapi-icon-light.svg
     │   ├── vite.config.ts (+proxy /api → localhost:8000)
     │   ├── tailwind.config.js (darkMode: ["class"])
+    │   ├── index.html (title: IRB System)
     │   ├── src/
     │   │   ├── main.tsx (ThemeProvider wrapper)
     │   │   ├── index.css (CSS variables for light/dark)
-    │   │   ├── routes/_layout/
-    │   │   │   ├── route.tsx (Main layout with Sidebar)
-    │   │   │   ├── admin/
-    │   │   │   │   ├── route.tsx
+    │   │   ├── routes/
+    │   │   │   ├── _layout/
+    │   │   │   │   ├── route.tsx (Main layout with Sidebar)
     │   │   │   │   ├── index.tsx
-    │   │   │   │   └── meeting-rooms.tsx
-    │   │   │   ├── meetings.tsx
-    │   │   │   ├── meetings.$meetingId.tsx
-    │   │   │   ├── protocols.tsx
-    │   │   │   ├── researcher/
-    │   │   │   │   ├── route.tsx (bg-background)
-    │   │   │   │   ├── index.tsx (useSuspenseQuery + dark mode)
-    │   │   │   │   ├── submit.tsx (6-step form + API integration)
-    │   │   │   │   └── protocols.$protocolId.tsx (detail page)
-    │   │   │   ├── secretary/
-    │   │   │   │   ├── route.tsx (bg-background)
-    │   │   │   │   ├── index.tsx
-    │   │   │   │   ├── protocols.tsx
-    │   │   │   │   └── protocols.$id.tsx
-    │   │   │   └── settings.tsx (User Profile Settings)
+    │   │   │   │   ├── admin.tsx
+    │   │   │   │   └── settings.tsx
+    │   │   │   ├── login.tsx
+    │   │   │   ├── signup.tsx
+    │   │   │   ├── recover-password.tsx
+    │   │   │   └── reset-password.tsx
     │   │   ├── components/
-    │   │   │   ├── Sidebar/AppSidebar.tsx (Appearance menu + role-based)
-    │   │   │   ├── Meetings/
-    │   │   │   ├── Secretary/
-    │   │   │   ├── Researcher/
-    │   │   │   │   ├── ResearcherStatistics.tsx (dark mode)
-    │   │   │   │   ├── UpcomingMeetings.tsx (dark mode)
-    │   │   │   │   └── ExpiringProtocols.tsx (dark mode)
+    │   │   │   ├── Common/
+    │   │   │   │   ├── Logo.tsx
+    │   │   │   │   └── Footer.tsx
     │   │   │   └── ui/ (shadcn components, dark-mode aware)
     │   │   ├── hooks/
-    │   │   │   ├── useAuth.tsx (updateUserProfile mutation)
-    │   │   │   └── useTheme.tsx (ThemeProvider + useTheme)
+    │   │   │   └── useAuth.tsx
     │   │   └── client/ (auto-generated by openapi-ts)
-    │   └── openapi.json
+    │   └── .env
+    ├── reference/ (gitignored - local only)
+    │   ├── forms/
+    │   ├── certificates/
+    │   └── samples/
     ├── PROJECT_CONTEXT.md (this file - update regularly!)
-    └── docker-compose.yml
+    ├── compose.yml
+    ├── compose.override.yml
+    └── .env
 
 ---
 
