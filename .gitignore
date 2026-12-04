@@ -1,8 +1,35 @@
-.vscode/*
-!.vscode/extensions.json
+# reference docs: ignore contents, keep folder via .gitkeep
+reference/*
+!reference/.gitkeep
+
+# user uploads (PDPA-sensitive, never commit)
+backend/uploads/*
+!backend/uploads/.gitkeep
+
+# env & secrets
+.env
+.env.*
+!.env.example
+backend/.env
+frontend/.env
+
+# python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# node/bun
 node_modules/
-backend/app/frontend/
-/test-results/
-/playwright-report/
-/blob-report/
-/playwright/.cache/
+dist/
+.vite/
+*.local
+
+# ide/os
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# logs
+*.log
