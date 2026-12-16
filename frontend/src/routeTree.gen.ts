@@ -16,8 +16,13 @@ import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as SignupRouteImport } from './routes/signup'
 import { Route as LayoutIndexRouteImport } from './routes/_layout/index'
 import { Route as LayoutAdminRouteImport } from './routes/_layout/admin'
-import { Route as LayoutItemsRouteImport } from './routes/_layout/items'
+import { Route as LayoutResearcherRouteRouteImport } from './routes/_layout/researcher/route'
 import { Route as LayoutSettingsRouteImport } from './routes/_layout/settings'
+import { Route as LayoutResearcherIndexRouteImport } from './routes/_layout/researcher/index'
+import { Route as LayoutResearcherGcpCertificatesRouteImport } from './routes/_layout/researcher/gcp-certificates'
+import { Route as LayoutResearcherProtocolsRouteImport } from './routes/_layout/researcher/protocols'
+import { Route as LayoutResearcherSubmitRouteImport } from './routes/_layout/researcher/submit'
+import { Route as LayoutResearcherProtocolsProtocolIdRouteImport } from './routes/_layout/researcher/protocols.$protocolId'
 
 const LayoutRoute = LayoutRouteImport.update({
   id: '/_layout',
@@ -53,9 +58,9 @@ const LayoutAdminRoute = LayoutAdminRouteImport.update({
   path: '/admin',
   getParentRoute: () => LayoutRoute,
 } as any)
-const LayoutItemsRoute = LayoutItemsRouteImport.update({
-  id: '/items',
-  path: '/items',
+const LayoutResearcherRouteRoute = LayoutResearcherRouteRouteImport.update({
+  id: '/researcher',
+  path: '/researcher',
   getParentRoute: () => LayoutRoute,
 } as any)
 const LayoutSettingsRoute = LayoutSettingsRouteImport.update({
@@ -63,6 +68,34 @@ const LayoutSettingsRoute = LayoutSettingsRouteImport.update({
   path: '/settings',
   getParentRoute: () => LayoutRoute,
 } as any)
+const LayoutResearcherIndexRoute = LayoutResearcherIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => LayoutResearcherRouteRoute,
+} as any)
+const LayoutResearcherGcpCertificatesRoute =
+  LayoutResearcherGcpCertificatesRouteImport.update({
+    id: '/gcp-certificates',
+    path: '/gcp-certificates',
+    getParentRoute: () => LayoutResearcherRouteRoute,
+  } as any)
+const LayoutResearcherProtocolsRoute =
+  LayoutResearcherProtocolsRouteImport.update({
+    id: '/protocols',
+    path: '/protocols',
+    getParentRoute: () => LayoutResearcherRouteRoute,
+  } as any)
+const LayoutResearcherSubmitRoute = LayoutResearcherSubmitRouteImport.update({
+  id: '/submit',
+  path: '/submit',
+  getParentRoute: () => LayoutResearcherRouteRoute,
+} as any)
+const LayoutResearcherProtocolsProtocolIdRoute =
+  LayoutResearcherProtocolsProtocolIdRouteImport.update({
+    id: '/$protocolId',
+    path: '/$protocolId',
+    getParentRoute: () => LayoutResearcherProtocolsRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof LayoutIndexRoute
@@ -70,9 +103,14 @@ export interface FileRoutesByFullPath {
   '/recover-password': typeof RecoverPasswordRoute
   '/reset-password': typeof ResetPasswordRoute
   '/signup': typeof SignupRoute
+  '/researcher': typeof LayoutResearcherRouteRouteWithChildren
   '/admin': typeof LayoutAdminRoute
-  '/items': typeof LayoutItemsRoute
   '/settings': typeof LayoutSettingsRoute
+  '/researcher/gcp-certificates': typeof LayoutResearcherGcpCertificatesRoute
+  '/researcher/protocols': typeof LayoutResearcherProtocolsRouteWithChildren
+  '/researcher/submit': typeof LayoutResearcherSubmitRoute
+  '/researcher/': typeof LayoutResearcherIndexRoute
+  '/researcher/protocols/$protocolId': typeof LayoutResearcherProtocolsProtocolIdRoute
 }
 export interface FileRoutesByTo {
   '/login': typeof LoginRoute
@@ -80,9 +118,13 @@ export interface FileRoutesByTo {
   '/reset-password': typeof ResetPasswordRoute
   '/signup': typeof SignupRoute
   '/admin': typeof LayoutAdminRoute
-  '/items': typeof LayoutItemsRoute
   '/settings': typeof LayoutSettingsRoute
   '/': typeof LayoutIndexRoute
+  '/researcher/gcp-certificates': typeof LayoutResearcherGcpCertificatesRoute
+  '/researcher/protocols': typeof LayoutResearcherProtocolsRouteWithChildren
+  '/researcher/submit': typeof LayoutResearcherSubmitRoute
+  '/researcher': typeof LayoutResearcherIndexRoute
+  '/researcher/protocols/$protocolId': typeof LayoutResearcherProtocolsProtocolIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -91,10 +133,15 @@ export interface FileRoutesById {
   '/recover-password': typeof RecoverPasswordRoute
   '/reset-password': typeof ResetPasswordRoute
   '/signup': typeof SignupRoute
+  '/_layout/researcher': typeof LayoutResearcherRouteRouteWithChildren
   '/_layout/admin': typeof LayoutAdminRoute
-  '/_layout/items': typeof LayoutItemsRoute
   '/_layout/settings': typeof LayoutSettingsRoute
   '/_layout/': typeof LayoutIndexRoute
+  '/_layout/researcher/gcp-certificates': typeof LayoutResearcherGcpCertificatesRoute
+  '/_layout/researcher/protocols': typeof LayoutResearcherProtocolsRouteWithChildren
+  '/_layout/researcher/submit': typeof LayoutResearcherSubmitRoute
+  '/_layout/researcher/': typeof LayoutResearcherIndexRoute
+  '/_layout/researcher/protocols/$protocolId': typeof LayoutResearcherProtocolsProtocolIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -104,9 +151,14 @@ export interface FileRouteTypes {
     | '/recover-password'
     | '/reset-password'
     | '/signup'
+    | '/researcher'
     | '/admin'
-    | '/items'
     | '/settings'
+    | '/researcher/gcp-certificates'
+    | '/researcher/protocols'
+    | '/researcher/submit'
+    | '/researcher/'
+    | '/researcher/protocols/$protocolId'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/login'
@@ -114,9 +166,13 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/signup'
     | '/admin'
-    | '/items'
     | '/settings'
     | '/'
+    | '/researcher/gcp-certificates'
+    | '/researcher/protocols'
+    | '/researcher/submit'
+    | '/researcher'
+    | '/researcher/protocols/$protocolId'
   id:
     | '__root__'
     | '/_layout'
@@ -124,10 +180,15 @@ export interface FileRouteTypes {
     | '/recover-password'
     | '/reset-password'
     | '/signup'
+    | '/_layout/researcher'
     | '/_layout/admin'
-    | '/_layout/items'
     | '/_layout/settings'
     | '/_layout/'
+    | '/_layout/researcher/gcp-certificates'
+    | '/_layout/researcher/protocols'
+    | '/_layout/researcher/submit'
+    | '/_layout/researcher/'
+    | '/_layout/researcher/protocols/$protocolId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -189,11 +250,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LayoutAdminRouteImport
       parentRoute: typeof LayoutRoute
     }
-    '/_layout/items': {
-      id: '/_layout/items'
-      path: '/items'
-      fullPath: '/items'
-      preLoaderRoute: typeof LayoutItemsRouteImport
+    '/_layout/researcher': {
+      id: '/_layout/researcher'
+      path: '/researcher'
+      fullPath: '/researcher'
+      preLoaderRoute: typeof LayoutResearcherRouteRouteImport
       parentRoute: typeof LayoutRoute
     }
     '/_layout/settings': {
@@ -203,19 +264,88 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LayoutSettingsRouteImport
       parentRoute: typeof LayoutRoute
     }
+    '/_layout/researcher/': {
+      id: '/_layout/researcher/'
+      path: '/'
+      fullPath: '/researcher/'
+      preLoaderRoute: typeof LayoutResearcherIndexRouteImport
+      parentRoute: typeof LayoutResearcherRouteRoute
+    }
+    '/_layout/researcher/gcp-certificates': {
+      id: '/_layout/researcher/gcp-certificates'
+      path: '/gcp-certificates'
+      fullPath: '/researcher/gcp-certificates'
+      preLoaderRoute: typeof LayoutResearcherGcpCertificatesRouteImport
+      parentRoute: typeof LayoutResearcherRouteRoute
+    }
+    '/_layout/researcher/protocols': {
+      id: '/_layout/researcher/protocols'
+      path: '/protocols'
+      fullPath: '/researcher/protocols'
+      preLoaderRoute: typeof LayoutResearcherProtocolsRouteImport
+      parentRoute: typeof LayoutResearcherRouteRoute
+    }
+    '/_layout/researcher/submit': {
+      id: '/_layout/researcher/submit'
+      path: '/submit'
+      fullPath: '/researcher/submit'
+      preLoaderRoute: typeof LayoutResearcherSubmitRouteImport
+      parentRoute: typeof LayoutResearcherRouteRoute
+    }
+    '/_layout/researcher/protocols/$protocolId': {
+      id: '/_layout/researcher/protocols/$protocolId'
+      path: '/$protocolId'
+      fullPath: '/researcher/protocols/$protocolId'
+      preLoaderRoute: typeof LayoutResearcherProtocolsProtocolIdRouteImport
+      parentRoute: typeof LayoutResearcherProtocolsRoute
+    }
   }
 }
 
+interface LayoutResearcherProtocolsRouteChildren {
+  LayoutResearcherProtocolsProtocolIdRoute: typeof LayoutResearcherProtocolsProtocolIdRoute
+}
+
+const LayoutResearcherProtocolsRouteChildren: LayoutResearcherProtocolsRouteChildren =
+  {
+    LayoutResearcherProtocolsProtocolIdRoute:
+      LayoutResearcherProtocolsProtocolIdRoute,
+  }
+
+const LayoutResearcherProtocolsRouteWithChildren =
+  LayoutResearcherProtocolsRoute._addFileChildren(
+    LayoutResearcherProtocolsRouteChildren,
+  )
+
+interface LayoutResearcherRouteRouteChildren {
+  LayoutResearcherGcpCertificatesRoute: typeof LayoutResearcherGcpCertificatesRoute
+  LayoutResearcherProtocolsRoute: typeof LayoutResearcherProtocolsRouteWithChildren
+  LayoutResearcherSubmitRoute: typeof LayoutResearcherSubmitRoute
+  LayoutResearcherIndexRoute: typeof LayoutResearcherIndexRoute
+}
+
+const LayoutResearcherRouteRouteChildren: LayoutResearcherRouteRouteChildren = {
+  LayoutResearcherGcpCertificatesRoute: LayoutResearcherGcpCertificatesRoute,
+  LayoutResearcherProtocolsRoute: LayoutResearcherProtocolsRouteWithChildren,
+  LayoutResearcherSubmitRoute: LayoutResearcherSubmitRoute,
+  LayoutResearcherIndexRoute: LayoutResearcherIndexRoute,
+}
+
+const LayoutResearcherRouteRouteWithChildren =
+  LayoutResearcherRouteRoute._addFileChildren(
+    LayoutResearcherRouteRouteChildren,
+  )
+
 interface LayoutRouteChildren {
+  LayoutResearcherRouteRoute: typeof LayoutResearcherRouteRouteWithChildren
   LayoutAdminRoute: typeof LayoutAdminRoute
-  LayoutItemsRoute: typeof LayoutItemsRoute
   LayoutSettingsRoute: typeof LayoutSettingsRoute
   LayoutIndexRoute: typeof LayoutIndexRoute
 }
 
 const LayoutRouteChildren: LayoutRouteChildren = {
+  LayoutResearcherRouteRoute: LayoutResearcherRouteRouteWithChildren,
   LayoutAdminRoute: LayoutAdminRoute,
-  LayoutItemsRoute: LayoutItemsRoute,
   LayoutSettingsRoute: LayoutSettingsRoute,
   LayoutIndexRoute: LayoutIndexRoute,
 }

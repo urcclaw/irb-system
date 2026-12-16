@@ -1,4 +1,4 @@
-import { Briefcase, Home, Users } from "lucide-react"
+import { Home, Users, FolderOpen, PlusCircle, Award } from "lucide-react"
 
 import { SidebarAppearance } from "@/components/Common/Appearance"
 import { Logo } from "@/components/Common/Logo"
@@ -14,15 +14,30 @@ import { User } from "./User"
 
 const baseItems: Item[] = [
   { icon: Home, title: "Dashboard", path: "/" },
-  { icon: Briefcase, title: "Items", path: "/items" },
+]
+
+const researcherItems: Item[] = [
+  { icon: FolderOpen, title: "Projects", path: "/researcher/protocols" },
+  { icon: PlusCircle, title: "Submit Protocol", path: "/researcher/submit" },
+  { icon: Award, title: "GCP Certificates", path: "/researcher/gcp-certificates" },
 ]
 
 export function AppSidebar() {
   const { user: currentUser } = useAuth()
 
-  const items = currentUser?.is_superuser
-    ? [...baseItems, { icon: Users, title: "Admin", path: "/admin" }]
-    : baseItems
+  let items = baseItems
+
+  if (currentUser?.is_superuser) {
+    items = [...items, { icon: Users, title: "Admin", path: "/admin" }]
+  }
+
+  // TODO: เช็ค role field ใน UserPublic ก่อน
+  // if (currentUser?.role === "RESEARCHER" || currentUser?.role === "ADMIN") {
+  //   items = [...items, ...researcherItems]
+  // }
+
+  // ชั่วคราว: แสดง researcher links สำหรับทุกคน
+  items = [...items, ...researcherItems]
 
   return (
     <Sidebar collapsible="icon">
