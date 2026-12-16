@@ -34,3 +34,12 @@ def verify_password(
 
 def get_password_hash(password: str) -> str:
     return password_hash.hash(password)
+
+
+def decode_token(token: str) -> dict:
+    """Decode JWT token → payload dict (ใช้ PyJWT เหมือน create_access_token)"""
+    return jwt.decode(
+        token,
+        settings.SECRET_KEY,
+        algorithms=[ALGORITHM],
+    )
