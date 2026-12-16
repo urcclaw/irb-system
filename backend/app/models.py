@@ -161,6 +161,8 @@ class User(UserBase, table=True):
     protocols: list["Protocol"] = Relationship(back_populates="owner", cascade_delete=True)
     review_assignments: list["ReviewAssignment"] = Relationship(back_populates="reviewer", cascade_delete=True)
     meeting_attendances: list["MeetingAttendance"] = Relationship(back_populates="user", cascade_delete=True)
+    team_memberships: list["ProtocolTeam"] = Relationship(back_populates="user", cascade_delete=True)
+    gcp_certificates: list["UserGCPCertificate"] = Relationship(back_populates="user", cascade_delete=True)
 
 
 class UserPublic(UserBase):
@@ -185,6 +187,8 @@ class ProtocolBase(SQLModel):
     expiry_date: datetime | None = None
     next_follow_up_date: datetime | None = None
     follow_up_status: FollowUpStatus | None = None
+    report_frequency_months: int | None = Field(default=12, ge=1, le=12)
+    last_saved_at: datetime | None = None
     owner_id: uuid.UUID | None = Field(default=None, foreign_key="user.id")
 
 
@@ -203,6 +207,7 @@ class ProtocolUpdate(SQLModel):
     expiry_date: datetime | None = None
     next_follow_up_date: datetime | None = None
     follow_up_status: FollowUpStatus | None = None
+    report_frequency_months: int | None = None
 
 
 class Protocol(ProtocolBase, table=True):
@@ -213,6 +218,7 @@ class Protocol(ProtocolBase, table=True):
     submissions: list["ProtocolSubmission"] = Relationship(back_populates="protocol", cascade_delete=True)
     review_assignments: list["ReviewAssignment"] = Relationship(back_populates="protocol", cascade_delete=True)
     meeting_protocols: list["MeetingProtocol"] = Relationship(back_populates="protocol", cascade_delete=True)
+    team_members: list["ProtocolTeam"] = Relationship(back_populates="protocol", cascade_delete=True)
 
 
 class ProtocolPublic(ProtocolBase):
@@ -516,3 +522,53 @@ class AuditLog(AuditLogBase, table=True):
 class AuditLogPublic(AuditLogBase):
     id: uuid.UUID
     created_at: datetime | None = None
+
+
+# === NEW: Phase 2B Models ===
+
+class ProtocolTeamBase(SQLModel):
+    protocol_id: uuid.UUID = Field(foreign_key="protocol.id")
+    user_id: uuid.UUID = Field(foreign_key="user.id")
+    role: str = Field(default="CO_INVESTIGATOR", max_length=50)
+
+
+class ProtocolTeam(ProtocolTeamBase, table=True):
+    id: uuid.UUID = Field(default_factory=uuid.uuid4, primary_key=True)
+    added_at: datetime | None = Field(default_factory=get_datetime_utc)
+    protocol: Protocol | None = Relationship(back_populates="team_members")
+    user: User | None = Relationship(back_populates="team_memberships")
+
+
+class ProtocolTeamPublic(ProtocolTeamBase):
+    id: uuid.UUID
+    added_at: datetime | None = None
+
+
+class ProtocolTeamsPublic(SQLModel):
+    data: list[ProtocolTeamPublic]
+    count: int
+
+
+class UserGCPCertificateBase(SQLModel):
+    user_id: uuid.UUID = Field(foreign_key="user.id")
+    certificate_type: str = Field(default="GCP", max_length=50)
+    stored_path: str | None = Field(default=None, max_length=500)
+    original_filename: str | None = Field(default=None, max_length=300)
+    issued_date: datetime | None = None
+    expiry_date: datetime | None = None
+
+
+class UserGCPCertificate(UserGCPCertificateBase, table=True):
+    id: uuid.UUID = Field(default_factory=uuid.uuid4, primary_key=True)
+    uploaded_at: datetime | None = Field(default_factory=get_datetime_utc)
+    user: User | None = Relationship(back_populates="gcp_certificates")
+
+
+class UserGCPCertificatePublic(UserGCPCertificateBase):
+    id: uuid.UUID
+    uploaded_at: datetime | None = None
+
+
+class UserGCPCertificatesPublic(SQLModel):
+    data: list[UserGCPCertificatePublic]
+    count: int
